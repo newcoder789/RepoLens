@@ -13,33 +13,26 @@ import org.springframework.security.web.authentication.AuthenticationSuccessHand
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.SimpleUrlAuthenticationFailureHandler;
 import org.springframework.security.web.authentication.SimpleUrlAuthenticationSuccessHandler;
-import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
-import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
-
 
 import com.example.backend.security.GitHubOAuth2UserService;
 
-import io.netty.handler.codec.http.cors.CorsConfig;
-import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
-
-import java.util.List;
-
+        
 @Configuration
 @EnableWebSecurity
 @RequiredArgsConstructor
 public class SecurityConfig {
-
-        private GitHubOAuth2UserService gitHubOAuth2UserService;
-        private AuthenticationSuccessHandler oAuth2SuccessHandler;
-        private AuthenticationFailureHandler oAuth2FailureHandler;
-        private final CorsConfig corsConfig;
+        private final GitHubOAuth2UserService gitHubOAuth2UserService;
 
         @Bean
-        public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        public SecurityFilterChain securityFilterChain(
+                        HttpSecurity http,
+                        CorsConfigurationSource corsConfigurationSource,
+                        AuthenticationSuccessHandler oauth2SuccessHandler,
+                        AuthenticationFailureHandler oauth2FailureHandler) throws Exception {
                 http
-                                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+                                .cors(cors -> cors.configurationSource(corsConfigurationSource))
                                 .csrf(csrf -> csrf.disable())
                                 .authorizeHttpRequests(auth -> auth
                                                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
@@ -57,8 +50,8 @@ public class SecurityConfig {
                                 .oauth2Login(oauth2 -> oauth2
                                                 .userInfoEndpoint(userInfo -> userInfo
                                                                 .userService(gitHubOAuth2UserService))
-                                                .successHandler(oAuth2SuccessHandler)
-                                                .failureHandler(oAuth2FailureHandler))
+                                                .successHandler(oauth2SuccessHandler)
+                                                .failureHandler(oauth2FailureHandler))
                                 .logout(logout -> logout
                                                 .logoutUrl("/api/auth/logout")
                                                 .logoutSuccessHandler((request, response, authentication) -> {
@@ -86,17 +79,4 @@ public class SecurityConfig {
                 return handler;
         }
 
-        @Bean
-        public CorsConfigurationSource corsConfigurationSource() {
-                CorsConfiguration configuration = new CorsConfiguration();
-                configuration.setAllowedOrigins(List.copyOf(corsConfig.origins()));
-                configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
-                configuration.setAllowedHeaders(List.copyOf(corsConfig.allowedRequestHeaders()));
-                configuration.setExposedHeaders(List.copyOf(corsConfig.exposedHeaders()));
-                configuration.setAllowCredentials(true);
-
-                UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-                source.registerCorsConfiguration("/**", configuration);
-                return source;
-        }
 }

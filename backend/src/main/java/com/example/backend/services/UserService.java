@@ -20,13 +20,13 @@ public class UserService {
     
     @Transactional
     public User upsertFromGithub(Map<String, Object> attributes, String accessToken, String tokenScope) {
-        Long githubId = toLong(attributes.get("id"));
+        Long githubid = toLong(attributes.get("id"));
         String login = (String) attributes.get("login");
         String name = (String) attributes.get("name");
         String avatarUrl = (String) attributes.get("avatar_url");
         String displayName = (name != null && !name.isBlank()) ? name : login;
 
-        User user = userRepository.findByGithubId(githubId)
+        User user = userRepository.findByGithubid(githubid)
                 .map(existingUser -> {
                     existingUser.setGithubUsername(login);
                     existingUser.setDisplayName(displayName);
@@ -36,7 +36,7 @@ public class UserService {
                     return existingUser;
                 })
                 .orElseGet(() -> User.builder()
-                        .githubid(githubId)
+                        .githubid(githubid)
                         .githubUsername(login)
                         .displayName(displayName)
                         .avatarUrl(avatarUrl)

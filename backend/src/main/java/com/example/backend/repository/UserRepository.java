@@ -9,5 +9,5 @@ import com.example.backend.entity.User;
 
 
 public interface UserRepository extends JpaRepository<User, UUID>  {
-    Optional<User> findByGithubId(Long githubId);    
+    Optional<User> findByGithubid(Long githubid);    
 }
