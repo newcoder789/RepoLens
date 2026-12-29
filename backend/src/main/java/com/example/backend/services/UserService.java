@@ -47,7 +47,7 @@ public class UserService {
     }
 
     @Transactional(readOnly = true)
-    public User RequireById(UUID id){
+    public User requiredById(UUID id){
         return userRepository.findById(id).orElseThrow(()->  new IllegalArgumentException("User not Found"));
     }
 

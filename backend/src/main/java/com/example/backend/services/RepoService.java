@@ -28,7 +28,7 @@ public class RepoService {
 
     @Transactional
     public List<RepositoryResponse> syncAndListRepos(UUID userId) {
-        User user = userService.RequireById(userId);
+        User user = userService.requiredById(userId);
         String token = userService.decryptAccessToken(user);
         List<Map<String, Object>> remoteRepos = gitHubApiClient.listUserRepos(token);
 
