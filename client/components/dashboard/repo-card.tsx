@@ -1,8 +1,10 @@
 "use client";
 
+import { formatDistanceToNow } from "date-fns";
 import { useRouter } from "next/navigation";
 import {
   ArrowRight,
+  Clock,
   ExternalLink,
   GitBranch,
   Lock,
@@ -46,19 +48,21 @@ export function RepoCard({ repo }: { repo: Repository }) {
   return (
     <article
       className={cn(
-        "group flex flex-col overflow-hidden rounded-2xl border border-dashed bg-card/80 shadow-md shadow-foreground/5 transition-all",
+        "group flex flex-col overflow-hidden rounded-2xl border bg-card/80 shadow-xs transition-all",
         isFailed
-          ? "border-destructive/30 bg-destructive/2 hover:border-destructive/40"
-          : "border-border/80 hover:-translate-y-0.5 hover:border-foreground/15 hover:shadow-lg hover:shadow-foreground/10"
+          ? "border-destructive/30 bg-destructive/5 hover:border-destructive/50"
+          : "border-border/80 hover:-translate-y-0.5 hover:border-foreground/20 hover:shadow-md"
       )}
     >
-      <div className="border-b border-dashed border-border/70 p-4">
+      <div className="border-b border-border/70 p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 items-start gap-3">
             <LanguageBadge language={repo.language} showLabel={false} />
             <div className="min-w-0">
-              <p className="truncate text-xs text-muted-foreground">{repo.owner}</p>
-              <h3 className="truncate font-medium">{repo.name}</h3>
+              <p className="truncate font-mono text-[11px] text-muted-foreground">
+                {repo.owner}
+              </p>
+              <h3 className="truncate font-medium tracking-tight">{repo.name}</h3>
             </div>
           </div>
           <IndexStatusBadge status={repo.indexStatus} />
@@ -78,19 +82,19 @@ export function RepoCard({ repo }: { repo: Repository }) {
           </p>
         )}
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
           {repo.isPrivate && (
-            <span className="inline-flex items-center gap-1 rounded-full border border-dashed px-2 py-0.5 text-xs text-muted-foreground">
+            <span className="inline-flex items-center gap-1 rounded-md border border-border/70 bg-muted/40 px-2 py-0.5 text-[11px] text-muted-foreground">
               <Lock className="size-3" />
               Private
             </span>
           )}
-          <span className="inline-flex items-center gap-1 rounded-full border border-dashed px-2 py-0.5 text-xs text-muted-foreground">
+          <span className="inline-flex items-center gap-1 rounded-md border border-border/70 bg-muted/40 px-2 py-0.5 font-mono text-[11px] text-muted-foreground">
             <GitBranch className="size-3" />
             {repo.defaultBranch}
           </span>
           {repo.language && (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-dashed px-2 py-0.5 text-xs">
+            <span className="inline-flex items-center gap-1.5 rounded-md border border-border/70 bg-muted/40 px-2 py-0.5 text-[11px]">
               <LanguageIcon language={repo.language} size="sm" />
               {repo.language}
             </span>
@@ -98,14 +102,20 @@ export function RepoCard({ repo }: { repo: Repository }) {
           {repo.chunkCount > 0 && (
             <span
               className={cn(
-                "rounded-full border border-dashed px-2 py-0.5 text-xs",
+                "rounded-md border px-2 py-0.5 font-mono text-[11px] tabular-nums",
                 isFailed
                   ? "border-destructive/20 text-destructive/80"
-                  : "text-muted-foreground"
+                  : "border-border/70 bg-muted/40 text-muted-foreground"
               )}
             >
               {repo.chunkCount.toLocaleString()} chunks
               {isFailed ? " indexed" : ""}
+            </span>
+          )}
+          {repo.indexedAt && (
+            <span className="inline-flex items-center gap-1 rounded-md border border-border/70 bg-muted/40 px-2 py-0.5 text-[11px] text-muted-foreground">
+              <Clock className="size-3" />
+              {formatDistanceToNow(new Date(repo.indexedAt), { addSuffix: true })}
             </span>
           )}
         </div>
@@ -127,7 +137,7 @@ export function RepoCard({ repo }: { repo: Repository }) {
         )}
       </div>
 
-      <div className="mt-auto flex items-center justify-between gap-2 border-t border-dashed border-border/70 p-4">
+      <div className="mt-auto flex items-center justify-between gap-2 border-t border-border/70 p-4">
         {repo.htmlUrl ? (
           <Button
             variant="ghost"

@@ -32,9 +32,20 @@ export function IndexStatusBadge({
           : "outline";
 
   return (
-    <Badge variant={variant} className={cn(className)}>
+    <Badge
+      variant={variant}
+      className={cn(
+        "gap-1.5 font-mono text-[11px]",
+        status === "READY" &&
+          "border-emerald-500/30 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
+        className
+      )}
+    >
+      {status === "READY" && (
+        <span className="size-1.5 rounded-full bg-emerald-500" />
+      )}
       {status === "INDEXING" && (
-        <span className="mr-1 size-1.5 animate-pulse rounded-full bg-current" />
+        <span className="size-1.5 animate-pulse rounded-full bg-current" />
       )}
       {indexStatusLabel(status)}
     </Badge>
@@ -65,8 +76,12 @@ export function RepoMeta({ repo }: { repo: Repository }) {
           {repo.language}
         </span>
       )}
-      <span>{repo.defaultBranch}</span>
-      {repo.chunkCount > 0 && <span>{repo.chunkCount.toLocaleString()} chunks</span>}
+      <span className="font-mono">{repo.defaultBranch}</span>
+      {repo.chunkCount > 0 && (
+        <span className="font-mono tabular-nums">
+          {repo.chunkCount.toLocaleString()} chunks
+        </span>
+      )}
     </div>
   );
 }

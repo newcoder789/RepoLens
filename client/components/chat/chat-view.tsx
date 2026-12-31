@@ -141,6 +141,7 @@ export function ChatView({ repoId }: { repoId: string }) {
                 messages={messagesQuery.data ?? []}
                 streamText={streamText}
                 isLoading={messagesQuery.isLoading}
+                onSelectPrompt={(prompt) => void send(prompt)}
               />
               <ChatComposer
                 disabled={!sessionId}

@@ -86,7 +86,7 @@ export function DashboardHeader({
               <h1 className="font-heading text-xl font-semibold tracking-tight">
                 Repositories
               </h1>
-              <p className="text-sm text-muted-foreground">
+              <p className="font-mono text-xs tabular-nums text-muted-foreground">
                 {totalCount != null
                   ? `${totalCount} connected · ${readyCount ?? 0} ready`
                   : "Sync and index a repo to start chatting"}
@@ -101,13 +101,13 @@ export function DashboardHeader({
                 value={search}
                 onChange={(e) => onSearchChange(e.target.value)}
                 placeholder="Search repositories…"
-                className="border-dashed bg-background pl-9 shadow-sm"
+                className="bg-background pl-9 shadow-xs"
               />
             </div>
             <div className="flex items-center gap-2">
               <Button
                 variant="outline"
-                className="border-dashed shadow-sm"
+                className="shadow-xs"
                 onClick={onSync}
                 disabled={isSyncing}
               >
@@ -115,7 +115,7 @@ export function DashboardHeader({
                   data-icon="inline-start"
                   className={isSyncing ? "animate-spin" : undefined}
                 />
-                Sync
+                {isSyncing ? "Syncing…" : "Sync"}
               </Button>
               <ModeToggle />
             </div>

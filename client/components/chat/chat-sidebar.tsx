@@ -33,12 +33,19 @@ export function ChatSidebar({
   return (
     <aside className="flex w-full flex-col border-b md:w-72 md:border-r md:border-b-0">
       <div className="space-y-3 p-4">
-        <div className="space-y-1">
-          <p className="truncate text-sm font-medium">{repo.fullName}</p>
+        <div className="space-y-1.5">
+          <p className="truncate font-mono text-xs font-medium text-foreground">
+            {repo.fullName}
+          </p>
           <div className="flex flex-wrap items-center gap-2">
             <IndexStatusBadge status={repo.indexStatus} />
+            {repo.chunkCount > 0 && (
+              <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
+                {repo.chunkCount.toLocaleString()} chunks
+              </span>
+            )}
             {repo.isPrivate && (
-              <span className="text-xs text-muted-foreground">Private</span>
+              <span className="text-[11px] text-muted-foreground">Private</span>
             )}
           </div>
         </div>

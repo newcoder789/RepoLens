@@ -19,16 +19,25 @@ import { Skeleton } from "@/components/ui/skeleton";
 import type { ChatMessage, Repository } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
+const STARTER_PROMPTS = [
+  "Explain the overall architecture and entry points",
+  "Where is authentication or session handling implemented?",
+  "Walk through the main data flow end-to-end",
+  "Which files handle configuration and error handling?",
+];
+
 export function ChatMessages({
   repo,
   messages,
   streamText,
   isLoading,
+  onSelectPrompt,
 }: {
   repo: Repository;
   messages: ChatMessage[];
   streamText?: string;
   isLoading?: boolean;
+  onSelectPrompt?: (prompt: string) => void;
 }) {
   const bottomRef = useRef<HTMLDivElement>(null);
 
@@ -50,12 +59,31 @@ export function ChatMessages({
     <ScrollArea className="flex-1">
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 px-4 py-6">
         {messages.length === 0 && !streamText && (
-          <div className="rounded-2xl border border-dashed bg-muted/30 px-6 py-10 text-center">
-            <p className="font-medium">Ask anything about this codebase</p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Try “Where is authentication handled?” or “Explain the repository
-              indexing flow.”
+          <div className="rounded-2xl border border-border/80 bg-card/60 px-5 py-8 text-center">
+            <p className="font-heading text-base font-medium">
+              Ask anything about{" "}
+              <span className="font-mono text-sm text-primary">
+                {repo.name}
+              </span>
             </p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Answers are grounded in indexed chunks and cited to exact file
+              paths.
+            </p>
+            {onSelectPrompt && (
+              <div className="mt-5 flex flex-wrap justify-center gap-2">
+                {STARTER_PROMPTS.map((prompt) => (
+                  <button
+                    key={prompt}
+                    type="button"
+                    onClick={() => onSelectPrompt(prompt)}
+                    className="rounded-lg border border-border/80 bg-background/80 px-3 py-1.5 text-left text-xs text-muted-foreground transition-colors hover:border-foreground/25 hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    {prompt}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         )}
 
