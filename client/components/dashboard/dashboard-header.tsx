@@ -10,6 +10,8 @@ import { SidebarTrigger } from "@/components/ui/sidebar";
 import { cn } from "@/lib/utils";
 import type { IndexStatus } from "@/lib/api";
 
+export type RepoSort = "default" | "ready" | "recent" | "name";
+
 type FilterStatus = "ALL" | IndexStatus;
 
 type DashboardHeaderProps = {
@@ -19,6 +21,8 @@ type DashboardHeaderProps = {
   onVisibilityChange: (value: "all" | "public" | "private") => void;
   status: FilterStatus;
   onStatusChange: (value: FilterStatus) => void;
+  sort: RepoSort;
+  onSortChange: (value: RepoSort) => void;
   totalCount?: number;
   readyCount?: number;
   onSync: () => void;
@@ -71,6 +75,8 @@ export function DashboardHeader({
   onVisibilityChange,
   status,
   onStatusChange,
+  sort,
+  onSortChange,
   totalCount,
   readyCount,
   onSync,
@@ -153,6 +159,17 @@ export function DashboardHeader({
                 {filter.label}
               </FilterPill>
             ))}
+            <select
+              aria-label="Sort repositories"
+              value={sort}
+              onChange={(e) => onSortChange(e.target.value as RepoSort)}
+              className="ml-1 h-7 rounded-full border border-border bg-background px-2.5 text-xs font-medium text-foreground shadow-xs outline-none transition-colors hover:border-zinc-400 focus-visible:ring-2 focus-visible:ring-ring dark:hover:border-zinc-600"
+            >
+              <option value="default">Sort: Recent GitHub</option>
+              <option value="ready">Sort: Ready first</option>
+              <option value="recent">Sort: Recently indexed</option>
+              <option value="name">Sort: Name A–Z</option>
+            </select>
           </div>
         </div>
       </div>

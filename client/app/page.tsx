@@ -195,25 +195,25 @@ export default function HomePage() {
           {[
             {
               title: "Connect GitHub",
-              body: "OAuth with repo scope for public and private repositories.",
+              body: "Sign in via OAuth2 with read-only repo access for public and private codebases.",
               icon: FolderGit2,
             },
             {
               title: "Index with RAG",
-              body: "Chunk and embed source files into PostgreSQL + pgvector.",
+              body: "Filter, chunk, and embed source files into PostgreSQL + pgvector with HNSW search.",
               icon: Sparkles,
             },
             {
-              title: "Ask anything",
-              body: "Stream grounded answers with clickable source citations.",
+              title: "Ask Anything",
+              body: "Stream grounded answers over SSE with clickable file-path citations.",
               icon: MessageSquareCode,
             },
           ].map((item) => (
             <div
               key={item.title}
-              className="rounded-2xl border border-border/70 bg-card/60 p-5 backdrop-blur transition-colors hover:border-foreground/20"
+              className="rounded-2xl border border-border bg-card p-5 shadow-sm transition-all hover:border-zinc-400 dark:hover:border-zinc-600"
             >
-              <div className="mb-3 flex size-9 items-center justify-center rounded-xl border border-border/70 bg-muted/60">
+              <div className="mb-3 flex size-9 items-center justify-center rounded-xl border border-border bg-muted/60">
                 <item.icon className="size-4 text-primary" />
               </div>
               <h2 className="text-sm font-medium">{item.title}</h2>
@@ -224,6 +224,18 @@ export default function HomePage() {
           ))}
         </section>
       </main>
+
+      <footer className="relative z-10 border-t border-border/60 bg-card/40">
+        <div className="mx-auto flex w-full max-w-5xl flex-col items-center justify-between gap-2 px-4 py-5 text-xs text-muted-foreground sm:flex-row">
+          <div className="flex items-center gap-2 font-mono">
+            <RepoLensIcon className="size-4 rounded" />
+            <span>RepoLens</span>
+          </div>
+          <p className="font-mono text-[11px]">
+            Spring Boot · PostgreSQL pgvector · Next.js · TanStack Query
+          </p>
+        </div>
+      </footer>
     </div>
   );
 }

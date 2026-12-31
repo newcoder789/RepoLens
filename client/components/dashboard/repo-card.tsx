@@ -8,7 +8,6 @@ import {
   ExternalLink,
   GitBranch,
   Lock,
-  MessageSquare,
   RotateCcw,
   Sparkles,
 } from "lucide-react";
@@ -48,10 +47,10 @@ export function RepoCard({ repo }: { repo: Repository }) {
   return (
     <article
       className={cn(
-        "group flex flex-col overflow-hidden rounded-2xl border bg-card/80 shadow-xs transition-all",
+        "group flex flex-col overflow-hidden rounded-2xl border bg-card shadow-sm transition-all",
         isFailed
           ? "border-destructive/30 bg-destructive/5 hover:border-destructive/50"
-          : "border-border/80 hover:-translate-y-0.5 hover:border-foreground/20 hover:shadow-md"
+          : "border-border hover:-translate-y-0.5 hover:border-zinc-400 hover:shadow-md dark:hover:border-zinc-600"
       )}
     >
       <div className="border-b border-border/70 p-4">
@@ -71,8 +70,15 @@ export function RepoCard({ repo }: { repo: Repository }) {
 
       <div className="flex flex-1 flex-col gap-3 p-4">
         {!isFailed && (
-          <p className="line-clamp-2 min-h-10 text-sm text-muted-foreground">
-            {repo.description || "No description provided."}
+          <p
+            className={cn(
+              "line-clamp-2 min-h-10 text-sm",
+              repo.description
+                ? "text-muted-foreground"
+                : "italic text-muted-foreground/60"
+            )}
+          >
+            {repo.description || "No GitHub description"}
           </p>
         )}
 
@@ -153,12 +159,6 @@ export function RepoCard({ repo }: { repo: Repository }) {
         )}
 
         <div className="flex gap-2">
-          {repo.indexStatus === "READY" && (
-            <Button variant="secondary" size="sm" onClick={openChat}>
-              <MessageSquare data-icon="inline-start" />
-              Chat
-            </Button>
-          )}
           <Button
             size="sm"
             variant={isFailed ? "outline" : "default"}
@@ -173,7 +173,7 @@ export function RepoCard({ repo }: { repo: Repository }) {
               </>
             ) : repo.indexStatus === "READY" ? (
               <>
-                Open
+                Open Chat
                 <ArrowRight data-icon="inline-end" />
               </>
             ) : isFailed ? (

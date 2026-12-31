@@ -2,14 +2,15 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, GitBranch, Plus } from "lucide-react";
 
 import { ChatComposer } from "@/components/chat/chat-composer";
 import { ChatMessages } from "@/components/chat/chat-messages";
 import { ChatSidebar } from "@/components/chat/chat-sidebar";
 import { IndexingState } from "@/components/chat/indexing-state";
+import { IndexStatusBadge } from "@/components/dashboard/repo-status";
 import { AppShell } from "@/components/layout/app-shell";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   useChatMessages,
@@ -132,6 +133,46 @@ export function ChatView({ repoId }: { repoId: string }) {
         />
 
         <section className="flex min-h-[70vh] min-w-0 flex-1 flex-col">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-card/50 px-4 py-2 text-xs">
+            <div className="flex min-w-0 flex-wrap items-center gap-2">
+              <span className="truncate font-mono font-medium text-foreground">
+                {repo.fullName}
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-md border border-border bg-background px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+                <GitBranch className="size-3" />
+                {repo.defaultBranch}
+              </span>
+              <IndexStatusBadge status={indexStatus ?? repo.indexStatus} />
+              {repo.chunkCount > 0 && (
+                <span className="hidden font-mono text-[11px] tabular-nums text-muted-foreground sm:inline">
+                  {repo.chunkCount.toLocaleString()} chunks
+                </span>
+              )}
+            </div>
+            <div className="flex items-center gap-2">
+              <Link
+                href="/dashboard"
+                className={buttonVariants({ variant: "ghost", size: "xs" })}
+              >
+                <ArrowLeft className="size-3" />
+                Back to Repos
+              </Link>
+              <Button
+                size="xs"
+                variant="outline"
+                disabled={!ready || createSession.isPending}
+                onClick={() =>
+                  createSession.mutate("New chat", {
+                    onSuccess: (session) => setSelectedSessionId(session.id),
+                  })
+                }
+              >
+                <Plus className="size-3" />
+                New Chat
+              </Button>
+            </div>
+          </div>
+
           {!ready ? (
             <IndexingState repo={repo} status={statusQuery.data} />
           ) : (
