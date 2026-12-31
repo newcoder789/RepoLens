@@ -43,7 +43,15 @@ export function ChatView({ repoId }: { repoId: string }) {
     selectedSessionId ?? sessionsQuery.data?.[0]?.id ?? null;
 
   const messagesQuery = useChatMessages(sessionId);
-  const { send, stop, streaming, streamText } = useStreamChat(sessionId);
+  const {
+    send,
+    stop,
+    streaming,
+    streamText,
+    streamError,
+    retryLast,
+    dismissError,
+  } = useStreamChat(sessionId);
 
   useEffect(() => {
     if (!ready || sessionsQuery.isLoading) return;
@@ -181,8 +189,11 @@ export function ChatView({ repoId }: { repoId: string }) {
                 repo={repo}
                 messages={messagesQuery.data ?? []}
                 streamText={streamText}
+                streamError={streamError}
                 isLoading={messagesQuery.isLoading}
                 onSelectPrompt={(prompt) => void send(prompt)}
+                onRetry={retryLast}
+                onDismissError={dismissError}
               />
               <ChatComposer
                 disabled={!sessionId}

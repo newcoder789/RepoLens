@@ -1,6 +1,7 @@
 package com.example.backend.services.ai;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.ai.chat.client.ChatClient;
@@ -52,18 +53,30 @@ public class ChatStreamHandler {
                     .stream()
                     .content()
                     .doOnNext(token -> appendToken(emitter, fullReply, token))
-                    .doOnError(err -> {
-                        log.error("Chat stream error", err);
-                        emitter.completeWithError(err);
-                    })
+                    .doOnError(err -> handleStreamError(emitter, sessionId, err))
                     .doOnComplete(() -> completeStream(
                             emitter, sessionId, fullReply, citations))
                     .subscribe();
         } catch (Exception ex) {
-            emitter.completeWithError(ex);
+            handleStreamError(emitter, sessionId, ex);
         }
 
         return emitter;
+    }
+
+    private void handleStreamError(SseEmitter emitter, UUID sessionId, Throwable err) {
+        String msg = err.getMessage() != null && !err.getMessage().isBlank()
+                ? err.getMessage()
+                : "Failed to generate AI response";
+        log.warn("Chat stream error for session {}: {}", sessionId, msg);
+        try {
+            emitter.send(SseEmitter.event()
+                    .name("error")
+                    .data(Map.of("message", msg), MediaType.APPLICATION_JSON));
+            emitter.complete();
+        } catch (Exception sendEx) {
+            emitter.completeWithError(err);
+        }
     }
 
     private void appendToken(SseEmitter emitter, StringBuilder fullReply, String token) {

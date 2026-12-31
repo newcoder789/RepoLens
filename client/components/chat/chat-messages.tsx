@@ -1,22 +1,27 @@
 "use client";
 
 import {
+  AlertCircle,
   Bot,
   Check,
   Compass,
   Copy,
   GitBranch,
   Lightbulb,
+  RotateCcw,
   Terminal,
   UserRound,
   Workflow,
+  X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { ChatMarkdown } from "@/components/chat/chat-markdown";
 import { CitationChips } from "@/components/chat/citation-chips";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Bubble, BubbleContent } from "@/components/ui/bubble";
+import { Button } from "@/components/ui/button";
 import {
   Message,
   MessageAvatar,
@@ -91,14 +96,20 @@ export function ChatMessages({
   repo,
   messages,
   streamText,
+  streamError,
   isLoading,
   onSelectPrompt,
+  onRetry,
+  onDismissError,
 }: {
   repo: Repository;
   messages: ChatMessage[];
   streamText?: string;
+  streamError?: string | null;
   isLoading?: boolean;
   onSelectPrompt?: (prompt: string) => void;
+  onRetry?: () => void;
+  onDismissError?: () => void;
 }) {
   const bottomRef = useRef<HTMLDivElement>(null);
 
@@ -257,6 +268,43 @@ export function ChatMessages({
             </Message>
           )}
         </MessageGroup>
+
+        {streamError && (
+          <Alert variant="destructive" aria-live="polite" className="relative">
+            <AlertCircle className="size-4" />
+            <AlertTitle>Response interrupted</AlertTitle>
+            <AlertDescription className="mt-1 space-y-2">
+              <p>{streamError}</p>
+              <div className="flex flex-wrap items-center gap-2">
+                {onRetry && (
+                  <Button
+                    size="xs"
+                    variant="outline"
+                    onClick={onRetry}
+                    className="gap-1"
+                  >
+                    <RotateCcw className="size-3" />
+                    Retry
+                  </Button>
+                )}
+                <span className="text-[11px] text-muted-foreground">
+                  Your message is preserved. You can retry or reload the page.
+                </span>
+              </div>
+            </AlertDescription>
+            {onDismissError && (
+              <button
+                type="button"
+                onClick={onDismissError}
+                aria-label="Dismiss error"
+                className="absolute top-2.5 right-2.5 rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+              >
+                <X className="size-3.5" />
+              </button>
+            )}
+          </Alert>
+        )}
+
         <div ref={bottomRef} />
       </div>
     </ScrollArea>

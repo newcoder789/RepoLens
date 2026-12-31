@@ -3,18 +3,16 @@ package com.example.backend.controllers;
 import java.util.Map;
 
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Lightweight liveness endpoint for Render wake-up checks without hitting DB or LLM APIs.
+ * Lightweight liveness endpoints for Render wake-up checks without hitting DB or LLM APIs.
  */
 @RestController
-@RequestMapping("/api/health")
 public class HealthController {
 
-    @GetMapping
+    @GetMapping({ "/", "/api/health" })
     public Map<String, String> health() {
-        return Map.of("status", "UP");
+        return Map.of("status", "UP", "service", "repolens-backend");
     }
 }

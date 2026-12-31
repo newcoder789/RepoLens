@@ -53,11 +53,14 @@ export function useStreamChat(sessionId: string | null) {
   const queryClient = useQueryClient();
   const [streaming, setStreaming] = useState(false);
   const [streamText, setStreamText] = useState("");
+  const [streamError, setStreamError] = useState<string | null>(null);
+  const [lastFailedPrompt, setLastFailedPrompt] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
 
   const send = useCallback(
     async (content: string) => {
-      if (!sessionId || !content.trim() || streaming) return;
+      const trimmed = content.trim();
+      if (!sessionId || !trimmed || streaming) return;
 
       abortRef.current?.abort();
       const controller = new AbortController();
@@ -67,7 +70,7 @@ export function useStreamChat(sessionId: string | null) {
       const optimistic: ChatMessage = {
         id: optimisticId,
         role: "USER",
-        content: content.trim(),
+        content: trimmed,
         citations: [],
         createdAt: new Date().toISOString(),
       };
@@ -79,11 +82,17 @@ export function useStreamChat(sessionId: string | null) {
 
       setStreaming(true);
       setStreamText("");
+      setStreamError(null);
+      setLastFailedPrompt(null);
+
+      let userPersisted = false;
+      let assistantReceived = false;
 
       try {
-        await streamChatMessage(sessionId, content.trim(), {
+        await streamChatMessage(sessionId, trimmed, {
           signal: controller.signal,
           onUserMessage: (message) => {
+            userPersisted = true;
             queryClient.setQueryData<ChatMessage[]>(
               queryKeys.chat.messages(sessionId),
               (prev) => [
@@ -96,6 +105,7 @@ export function useStreamChat(sessionId: string | null) {
             setStreamText((prev) => prev + token);
           },
           onAssistantMessage: (message) => {
+            assistantReceived = true;
             queryClient.setQueryData<ChatMessage[]>(
               queryKeys.chat.messages(sessionId),
               (prev) => [...(prev ?? []), message]
@@ -103,29 +113,58 @@ export function useStreamChat(sessionId: string | null) {
             setStreamText("");
           },
         });
+
+        if (!assistantReceived && !controller.signal.aborted) {
+          setStreamError(
+            "The response stream ended early. Reload messages or retry your question."
+          );
+          setLastFailedPrompt(trimmed);
+        }
       } catch (err) {
         if ((err as Error).name === "AbortError") return;
+        const message =
+          err instanceof Error ? err.message : "Failed to generate response";
+        setStreamError(message);
+        setLastFailedPrompt(trimmed);
         toast.add({
           title: "Message failed",
-          description: err instanceof Error ? err.message : "Unknown error",
+          description: message,
           type: "error",
         });
-        queryClient.setQueryData<ChatMessage[]>(
-          queryKeys.chat.messages(sessionId),
-          (prev) => (prev ?? []).filter((m) => m.id !== optimisticId)
-        );
         setStreamText("");
       } finally {
         setStreaming(false);
+        if (userPersisted || assistantReceived) {
+          void queryClient.invalidateQueries({
+            queryKey: queryKeys.chat.messages(sessionId),
+          });
+        }
       }
     },
     [sessionId, streaming, queryClient]
   );
+
+  const retryLast = useCallback(() => {
+    if (!lastFailedPrompt || streaming) return;
+    void send(lastFailedPrompt);
+  }, [lastFailedPrompt, streaming, send]);
+
+  const dismissError = useCallback(() => {
+    setStreamError(null);
+  }, []);
 
   const stop = useCallback(() => {
     abortRef.current?.abort();
     setStreaming(false);
   }, []);
 
-  return { send, stop, streaming, streamText };
+  return {
+    send,
+    stop,
+    streaming,
+    streamText,
+    streamError,
+    retryLast,
+    dismissError,
+  };
 }

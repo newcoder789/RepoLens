@@ -114,10 +114,22 @@ export async function streamChatMessage(
           handlers.onUserMessage?.(JSON.parse(data) as ChatMessage);
         } else if (event === "assistant_message") {
           handlers.onAssistantMessage?.(JSON.parse(data) as ChatMessage);
+        } else if (event === "error") {
+          let errMsg = "Failed to generate response";
+          try {
+            const parsed = JSON.parse(data) as { message?: string };
+            if (parsed?.message) errMsg = parsed.message;
+          } catch {
+            errMsg = data;
+          }
+          throw new Error(errMsg);
         } else if (event === "done") {
           handlers.onDone?.();
         }
       } catch (err) {
+        if (event === "error") {
+          throw err instanceof Error ? err : new Error("Stream error");
+        }
         handlers.onError?.(
           err instanceof Error ? err : new Error("Failed to parse SSE event")
         );
