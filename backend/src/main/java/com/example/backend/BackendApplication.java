@@ -6,6 +6,7 @@ import org.springframework.ai.embedding.EmbeddingResponse;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 
 @SpringBootApplication
@@ -15,6 +16,7 @@ public class BackendApplication {
 		SpringApplication.run(BackendApplication.class, args);
 	}
 	@Bean
+	@ConditionalOnProperty(name = "app.ai.startup-test", havingValue = "true")
     CommandLineRunner testAiModels(ChatModel chatModel, EmbeddingModel embeddingModel) {
         return args -> {
             // 1. Test reasoning / chat model

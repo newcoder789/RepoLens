@@ -1,3 +1,13 @@
+import {
+  isColdStartError,
+  markBackendAwake,
+  triggerBackendWakeUp,
+} from "@/lib/backend-wake";
+
+const REQUEST_TIMEOUT_MS = 15_000;
+const WAKE_UP_MESSAGE =
+  "Backend is waking up from free-tier sleep (Render). Please try again in ~1 minute.";
+
 export type IndexStatus = "PENDING" | "INDEXING" | "READY" | "FAILED";
 
 export type User = {
@@ -90,18 +100,48 @@ export async function apiFetch<T>(
   path: string,
   init?: RequestInit,
 ): Promise<T> {
-  const res = await fetch(`${getApiBaseUrl()}${path}`, {
-    ...init,
-    credentials: "include",
-    headers: {
-      "Content-Type": "application/json",
-      ...(init?.headers ?? {}),
-    },
-  });
+  const controller = new AbortController();
+  const timeoutId = globalThis.setTimeout(
+    () => controller.abort(new DOMException("Request timed out", "TimeoutError")),
+    REQUEST_TIMEOUT_MS
+  );
+
+  const externalSignal = init?.signal;
+  const onExternalAbort = () => controller.abort(externalSignal?.reason);
+  externalSignal?.addEventListener("abort", onExternalAbort, { once: true });
+
+  let res: Response;
+  try {
+    res = await fetch(`${getApiBaseUrl()}${path}`, {
+      ...init,
+      signal: controller.signal,
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+        ...(init?.headers ?? {}),
+      },
+    });
+  } catch (err) {
+    if (isColdStartError(err, externalSignal?.aborted)) {
+      triggerBackendWakeUp();
+      throw new ApiError(503, WAKE_UP_MESSAGE);
+    }
+    throw err;
+  } finally {
+    globalThis.clearTimeout(timeoutId);
+    externalSignal?.removeEventListener("abort", onExternalAbort);
+  }
 
   if (!res.ok) {
-    throw new ApiError(res.status, await parseError(res));
+    const err = new ApiError(res.status, await parseError(res));
+    if (isColdStartError(err)) {
+      triggerBackendWakeUp();
+      throw new ApiError(res.status, WAKE_UP_MESSAGE);
+    }
+    throw err;
   }
+
+  markBackendAwake();
 
   if (res.status === 204) {
     return undefined as T;

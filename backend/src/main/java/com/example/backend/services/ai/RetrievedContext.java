@@ -1,8 +1,8 @@
-package devPilot.backend.services.ai;
+package com.example.backend.services.ai;
 
 import java.util.List;
 
-import devPilot.backend.dto.CitationDto;
+import com.example.backend.dto.CitationDto;
 
 public record RetrievedContext(
         List<CitationDto> citations,

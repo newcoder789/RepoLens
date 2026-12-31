@@ -37,7 +37,8 @@ public class SecurityConfig {
                                 .authorizeHttpRequests(auth -> auth
                                                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                                                 .requestMatchers(
-                                                                "/", "/error", "/api/public/**",
+                                                                "/", "/error", "/api/health",
+                                                                "/api/public/**",
                                                                 "/api/auth/login-url",
                                                                 "/oauth2/**",
                                                                 "/login/oauth2/**")
@@ -59,7 +60,7 @@ public class SecurityConfig {
                                                 })
                                                 .invalidateHttpSession(true)
                                                 .clearAuthentication(true)
-                                                .deleteCookies("DEVPILOT_SESSION"));
+                                                .deleteCookies("REPOLENS_SESSION"));
 
                 return http.build();
         }

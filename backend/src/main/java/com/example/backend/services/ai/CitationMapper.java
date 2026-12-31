@@ -1,4 +1,4 @@
-package devPilot.backend.services.ai;
+package com.example.backend.services.ai;
 
 import java.util.List;
 
@@ -9,7 +9,7 @@ import tools.jackson.core.JacksonException;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.json.JsonMapper;
 
-import devPilot.backend.dto.CitationDto;
+import com.example.backend.dto.CitationDto;
 import lombok.RequiredArgsConstructor;
 
 /**

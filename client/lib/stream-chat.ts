@@ -1,4 +1,13 @@
 import { getApiBaseUrl, ApiError, type ChatMessage } from "@/lib/api";
+import {
+  isColdStartError,
+  markBackendAwake,
+  triggerBackendWakeUp,
+} from "@/lib/backend-wake";
+
+const CONNECT_TIMEOUT_MS = 15_000;
+const WAKE_UP_MESSAGE =
+  "Backend is waking up from free-tier sleep (Render). Please wait ~1 minute and resend.";
 
 export type StreamChatHandlers = {
   onUserMessage?: (message: ChatMessage) => void;
@@ -14,16 +23,37 @@ export async function streamChatMessage(
   content: string,
   handlers: StreamChatHandlers = {}
 ): Promise<void> {
-  const res = await fetch(
-    `${getApiBaseUrl()}/api/chat/sessions/${sessionId}/messages`,
-    {
-      method: "POST",
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ content }),
-      signal: handlers.signal,
-    }
+  const controller = new AbortController();
+  const timeoutId = globalThis.setTimeout(
+    () => controller.abort(new DOMException("Request timed out", "TimeoutError")),
+    CONNECT_TIMEOUT_MS
   );
+  const externalSignal = handlers.signal;
+  const onExternalAbort = () => controller.abort(externalSignal?.reason);
+  externalSignal?.addEventListener("abort", onExternalAbort, { once: true });
+
+  let res: Response;
+  try {
+    res = await fetch(
+      `${getApiBaseUrl()}/api/chat/sessions/${sessionId}/messages`,
+      {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ content }),
+        signal: controller.signal,
+      }
+    );
+  } catch (err) {
+    if (isColdStartError(err, externalSignal?.aborted)) {
+      triggerBackendWakeUp();
+      throw new ApiError(503, WAKE_UP_MESSAGE);
+    }
+    throw err;
+  } finally {
+    globalThis.clearTimeout(timeoutId);
+    externalSignal?.removeEventListener("abort", onExternalAbort);
+  }
 
   if (!res.ok) {
     let message = res.statusText;
@@ -33,8 +63,15 @@ export async function streamChatMessage(
     } catch {
       // ignore
     }
-    throw new ApiError(res.status, message);
+    const err = new ApiError(res.status, message);
+    if (isColdStartError(err)) {
+      triggerBackendWakeUp();
+      throw new ApiError(res.status, WAKE_UP_MESSAGE);
+    }
+    throw err;
   }
+
+  markBackendAwake();
 
   if (!res.body) {
     throw new Error("No response body for SSE stream");

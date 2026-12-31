@@ -1,4 +1,4 @@
-package devPilot.backend.services.ai;
+package com.example.backend.services.ai;
 
 import java.util.List;
 import java.util.UUID;
@@ -9,11 +9,11 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
-import devPilot.backend.dto.ChatMessageResponse;
-import devPilot.backend.dto.CitationDto;
-import devPilot.backend.entity.ChatMessage;
-import devPilot.backend.entity.MessageRole;
-import devPilot.backend.repository.ChatMessageRepository;
+import com.example.backend.dto.ChatMessageResponse;
+import com.example.backend.dto.CitationDto;
+import com.example.backend.entity.ChatMessage;
+import com.example.backend.entity.MessageRole;
+import com.example.backend.repository.ChatMessageRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 

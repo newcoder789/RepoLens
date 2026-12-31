@@ -3,6 +3,8 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import React from "react";
 
+import { BackendWakeBanner } from "@/components/providers/backend-wake-banner";
+
 const QueryProvider = ({ children }: { children: React.ReactNode }) => {
   const [queryClient] = React.useState(
     () =>
@@ -18,6 +20,7 @@ const QueryProvider = ({ children }: { children: React.ReactNode }) => {
   return (
     <QueryClientProvider client={queryClient}>
       {children}
+      <BackendWakeBanner />
     </QueryClientProvider>
   );
 };

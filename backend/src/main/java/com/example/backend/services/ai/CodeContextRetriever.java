@@ -1,4 +1,4 @@
-package devPilot.backend.services.ai;
+package com.example.backend.services.ai;
 
 import org.springframework.stereotype.Service;
 
