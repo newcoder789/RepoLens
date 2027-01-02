@@ -46,9 +46,16 @@ export function CitationChips({
       <div className="flex flex-wrap items-center gap-1.5">
         {visible.map((citation, index) => {
           const key = `${citation.filePath}-${index}`;
-          const label = `${citation.filePath}${
-            citation.startLine != null ? `:${citation.startLine}` : ""
-          }`;
+          const lineLabel =
+            citation.startLine != null
+              ? `:L${citation.startLine}${
+                  citation.endLine != null &&
+                  citation.endLine !== citation.startLine
+                    ? `-L${citation.endLine}`
+                    : ""
+                }`
+              : "";
+          const label = `${citation.filePath}${lineLabel}`;
           const isCopied = copiedKey === key;
 
           return (

@@ -1,9 +1,9 @@
 package com.example.backend.services.indexing;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.IntStream;
 
 import org.springframework.ai.document.Document;
 import org.springframework.ai.transformer.splitter.TokenTextSplitter;
@@ -40,9 +40,63 @@ public class CodeChunker {
         Document source = new Document(header + content, baseMetadata(repoId, filePath, language));
         List<Document> split = splitter.apply(List.of(source));
 
-        return IntStream.range(0, split.size())
-                .mapToObj(i -> withChunkIndex(split.get(i), repoId, filePath, language, i))
-                .toList();
+        List<Document> result = new ArrayList<>(split.size());
+        int searchFrom = 0;
+
+        for (int i = 0; i < split.size(); i++) {
+            Document chunk = split.get(i);
+            String chunkText = chunk.getText() == null ? "" : chunk.getText();
+            String body = chunkText.startsWith(header)
+                    ? chunkText.substring(header.length())
+                    : chunkText;
+
+            int[] range = locateLineRange(content, body, searchFrom);
+            int startLine = range[0];
+            int endLine = range[1];
+            searchFrom = range[2];
+
+            result.add(withChunkMetadata(chunk, repoId, filePath, language, i, startLine, endLine));
+        }
+
+        return result;
+    }
+
+    private static int[] locateLineRange(String content, String body, int searchFrom) {
+        if (body == null || body.isBlank()) {
+            int line = countNewlines(content, 0, Math.min(searchFrom, content.length())) + 1;
+            return new int[] { line, line, searchFrom };
+        }
+
+        String probe = body.stripLeading();
+        if (probe.length() > 80) {
+            probe = probe.substring(0, 80);
+        }
+
+        int idx = content.indexOf(probe, Math.max(0, searchFrom));
+        if (idx < 0) {
+            idx = content.indexOf(probe);
+        }
+        if (idx < 0) {
+            int startLine = countNewlines(content, 0, Math.min(searchFrom, content.length())) + 1;
+            int bodyLines = countNewlines(body, 0, body.length());
+            return new int[] { startLine, startLine + bodyLines, searchFrom };
+        }
+
+        int startLine = countNewlines(content, 0, idx) + 1;
+        int bodyLines = countNewlines(body, 0, body.length());
+        int endLine = startLine + bodyLines;
+        int nextSearchFrom = Math.min(content.length(), idx + Math.max(1, probe.length()));
+        return new int[] { startLine, endLine, nextSearchFrom };
+    }
+
+    private static int countNewlines(String text, int from, int to) {
+        int count = 0;
+        for (int i = from; i < to; i++) {
+            if (text.charAt(i) == '\n') {
+                count++;
+            }
+        }
+        return count;
     }
 
     private static Map<String, Object> baseMetadata(String repoId, String filePath, String language) {
@@ -53,17 +107,21 @@ public class CodeChunker {
         return metadata;
     }
 
-     private static Document withChunkIndex(
+    private static Document withChunkMetadata(
             Document chunk,
             String repoId,
             String filePath,
             String language,
-            int chunkIndex) {
+            int chunkIndex,
+            int startLine,
+            int endLine) {
         Map<String, Object> metadata = new HashMap<>(chunk.getMetadata());
         metadata.put(RagSettings.METADATA_REPO_ID, repoId);
         metadata.put("filePath", filePath);
         metadata.put("language", language);
         metadata.put("chunkIndex", chunkIndex);
-         return new Document(chunk.getText(), metadata);
-      }
+        metadata.put("startLine", startLine);
+        metadata.put("endLine", endLine);
+        return new Document(chunk.getText(), metadata);
+    }
 }

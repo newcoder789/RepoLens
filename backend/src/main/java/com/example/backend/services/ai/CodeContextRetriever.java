@@ -1,5 +1,6 @@
 package com.example.backend.services.ai;
 
+import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -10,6 +11,7 @@ import org.springframework.ai.vectorstore.filter.FilterExpressionBuilder;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import com.example.backend.services.ai.HybridCodeRetriever.RankedChunk;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -46,6 +48,23 @@ public class CodeContextRetriever {
                 .distinct()
                 .toList();
 
+        List<RankedChunk> chunks = documents.stream()
+                .map(doc -> {
+                    var dto = citationMapper.fromDocument(doc);
+                    double score = doc.getScore() != null ? doc.getScore() : 1.0;
+                    return new RankedChunk(
+                            doc.getId(),
+                            score,
+                            dto.filePath(),
+                            dto.startLine(),
+                            dto.endLine(),
+                            dto.language(),
+                            doc.getText());
+                })
+                .toList();
+
+        double topScore = chunks.isEmpty() ? 0.0 : chunks.get(0).score();
+
         var contextText = documents.stream()
                 .map(Document::getText)
                 .collect(Collectors.joining("\n\n---\n\n"));
@@ -54,6 +73,6 @@ public class CodeContextRetriever {
             contextText = NO_MATCHES;
         }
 
-        return new RetrievedContext(citations, contextText);
+        return new RetrievedContext(citations, contextText, chunks, topScore);
     }
 }

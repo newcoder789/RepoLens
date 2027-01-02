@@ -3,6 +3,7 @@ package com.example.backend.services;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
@@ -23,6 +24,7 @@ import com.example.backend.services.ai.ChatPromptBuilder;
 import com.example.backend.services.ai.ChatStreamHandler;
 import com.example.backend.services.ai.CitationMapper;
 import com.example.backend.services.ai.CodeContextRetriever;
+import com.example.backend.services.ai.RagSettings;
 import lombok.RequiredArgsConstructor;
 
 /**
@@ -43,6 +45,9 @@ public class ChatService {
     private final ChatPromptBuilder chatPromptBuilder;
     private final ChatStreamHandler chatStreamHandler;
     private final CitationMapper citationMapper;
+
+    @Value("${rag.min-score:0.01}")
+    private double minScore;
 
     @Transactional
     public ChatSessionResponse createSession(UUID userId, CreateChatSessionRequest request) {
@@ -106,11 +111,19 @@ public class ChatService {
         // 3. RAG retrieval — find code chunks similar to the question
         var retrievedContext = codeContextRetriever.retrieve(repo.getId(), userContent);
 
-        // 4. Build LLM prompts from retrieved context + question
-        String systemPrompt = chatPromptBuilder.systemPrompt(repo.getFullName());
-        String userPrompt = chatPromptBuilder.userPrompt(retrievedContext.contextText(), userContent);
+        // 4. Confidence gate — return deterministic fallback when context is empty or below threshold
+        if (retrievedContext.chunks().isEmpty() || retrievedContext.topScore() < minScore) {
+            return chatStreamHandler.streamFallback(
+                    session.getId(),
+                    toMessageResponse(userMessage),
+                    RagSettings.INSUFFICIENT_CONTEXT_FALLBACK);
+        }
 
-        // 5. Stream OpenAI response to the client (SSE)
+        // 5. Build LLM prompts from retrieved chunks + question
+        String systemPrompt = chatPromptBuilder.systemPrompt(repo.getFullName());
+        String userPrompt = chatPromptBuilder.userPrompt(retrievedContext.chunks(), userContent);
+
+        // 6. Stream LLM response to the client (SSE)
         return chatStreamHandler.stream(
                 session.getId(),
                 toMessageResponse(userMessage),

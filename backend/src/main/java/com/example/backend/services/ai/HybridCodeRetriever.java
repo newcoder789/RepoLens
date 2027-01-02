@@ -80,7 +80,8 @@ public class HybridCodeRetriever {
             contextText = NO_MATCHES;
         }
 
-        return new RetrievedContext(citations, contextText);
+        double topScore = merged.isEmpty() ? 0.0 : merged.get(0).score();
+        return new RetrievedContext(citations, contextText, merged, topScore);
     }
 
     public List<RankedChunk> retrieveChunks(UUID repositoryId, String question) {

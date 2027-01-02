@@ -64,6 +64,26 @@ public class ChatStreamHandler {
         return emitter;
     }
 
+    public SseEmitter streamFallback(
+            UUID sessionId,
+            ChatMessageResponse savedUserMessage,
+            String fallbackText) {
+
+        SseEmitter emitter = new SseEmitter(RagSettings.STREAM_TIMEOUT_MS);
+        try {
+            emitter.send(SseEmitter.event()
+                    .name("user_message")
+                    .data(savedUserMessage));
+            emitter.send(SseEmitter.event()
+                    .name("token")
+                    .data(fallbackText, MediaType.APPLICATION_JSON));
+            completeStream(emitter, sessionId, new StringBuilder(fallbackText), List.of());
+        } catch (Exception ex) {
+            handleStreamError(emitter, sessionId, ex);
+        }
+        return emitter;
+    }
+
     private void handleStreamError(SseEmitter emitter, UUID sessionId, Throwable err) {
         String msg = err.getMessage() != null && !err.getMessage().isBlank()
                 ? err.getMessage()

@@ -13,6 +13,10 @@ public final class RagSettings {
     /** RRF smoothing constant k in score = sum(1.0 / (k + rank)). */
     public static final int RRF_K = 60;
 
+    /** Deterministic fallback when retrieved chunks are empty or below confidence threshold. */
+    public static final String INSUFFICIENT_CONTEXT_FALLBACK =
+            "I don't have enough indexed context in this repository to answer that accurately.";
+
     /** Max time (ms) to keep an SSE stream open while the model is responding. */
     public static final long STREAM_TIMEOUT_MS = 180_000L;
 
