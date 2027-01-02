@@ -128,7 +128,7 @@ export function ChatMessages({
   }
 
   return (
-    <ScrollArea className="flex-1">
+    <ScrollArea className="min-h-0 flex-1">
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 px-4 py-6">
         {messages.length === 0 && !streamText && (
           <div className="space-y-5 rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">

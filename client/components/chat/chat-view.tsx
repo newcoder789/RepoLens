@@ -125,7 +125,7 @@ export function ChatView({ repoId }: { repoId: string }) {
         </Link>
       }
     >
-      <div className="flex min-h-0 flex-1 flex-col md:flex-row">
+      <div className="flex min-h-0 flex-1 flex-col md:h-[calc(100svh-3.5rem)] md:flex-row md:overflow-hidden">
         <ChatSidebar
           repo={{
             ...repo,
@@ -140,8 +140,8 @@ export function ChatView({ repoId }: { repoId: string }) {
           onSelectSession={setSelectedSessionId}
         />
 
-        <section className="flex min-h-[70vh] min-w-0 flex-1 flex-col">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-card/50 px-4 py-2 text-xs">
+        <section className="flex min-h-[70vh] min-w-0 flex-1 flex-col overflow-hidden md:min-h-0">
+          <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border bg-card/50 px-4 py-2 text-xs">
             <div className="flex min-w-0 flex-wrap items-center gap-2">
               <span className="truncate font-mono font-medium text-foreground">
                 {repo.fullName}
