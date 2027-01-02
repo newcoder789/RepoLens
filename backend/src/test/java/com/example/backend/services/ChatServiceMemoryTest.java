@@ -114,7 +114,7 @@ class ChatServiceMemoryTest {
 
         List<RankedChunk> chunks = List.of(new RankedChunk("c1", 0.03, "ChatService.java", 95, 130, "Java", "public SseEmitter streamReply(...)"));
         List<CitationDto> citations = List.of(new CitationDto("ChatService.java", 95, 130, "Java"));
-        when(codeContextRetriever.retrieve(repoId, "what does that function return?"))
+        when(codeContextRetriever.retrieve(repoId, "where is streamReply? what does that function return?"))
                 .thenReturn(new RetrievedContext(citations, "code", chunks, 0.03));
         when(chatPromptBuilder.systemPrompt("newcoder789/repolens")).thenReturn("SYS");
         when(chatPromptBuilder.userPrompt(chunks, "what does that function return?")).thenReturn("USR");

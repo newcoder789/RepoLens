@@ -54,7 +54,11 @@ public class ChatService {
     private final CitationMapper citationMapper;
 
     private static final Pattern STALE_CHUNK_TAG = Pattern.compile("\\[C\\d+\\]");
+    private static final Pattern FOLLOW_UP_REF = Pattern.compile(
+            "\\b(it|its|that|this|those|these|they|them|above|previous|same)\\b",
+            Pattern.CASE_INSENSITIVE);
     private static final int MAX_HISTORY_CHARS = 1200;
+    private static final int MAX_RETRIEVAL_CONTEXT_CHARS = 220;
 
     @Value("${rag.min-score:0.016}")
     private double minScore;
@@ -127,10 +131,14 @@ public class ChatService {
                 .content(userContent)
                 .build());
 
-        // 3. RAG retrieval — find code chunks similar to the question
-        var retrievedContext = codeContextRetriever.retrieve(repo.getId(), userContent);
+        // 3. Load bounded chronological chat history from Postgres
+        List<Message> history = loadRecentHistory(session.getId(), userMessage.getId());
 
-        // 4. Confidence gate — return deterministic fallback when context is empty or below threshold
+        // 4. RAG retrieval — anchor short/pronoun follow-ups with recent user context
+        String retrievalQuery = buildRetrievalQuery(userContent, history);
+        var retrievedContext = codeContextRetriever.retrieve(repo.getId(), retrievalQuery);
+
+        // 5. Confidence gate — return deterministic fallback when context is empty or below threshold
         double activeThreshold = hybridEnabled ? minScore : minVectorScore;
         if (retrievedContext.chunks().isEmpty() || retrievedContext.topScore() < activeThreshold) {
             return chatStreamHandler.streamFallback(
@@ -138,9 +146,6 @@ public class ChatService {
                     toMessageResponse(userMessage),
                     RagSettings.INSUFFICIENT_CONTEXT_FALLBACK);
         }
-
-        // 5. Load bounded chronological chat history from Postgres
-        List<Message> history = loadRecentHistory(session.getId(), userMessage.getId());
 
         // 6. Build LLM prompts from retrieved chunks + question
         String systemPrompt = chatPromptBuilder.systemPrompt(repo.getFullName());
@@ -162,6 +167,34 @@ public class ChatService {
                 systemPrompt,
                 userPrompt,
                 history);
+    }
+
+    static String buildRetrievalQuery(String userContent, List<Message> history) {
+        if (userContent == null || userContent.isBlank() || history == null || history.isEmpty()) {
+            return userContent;
+        }
+        boolean isFollowUp = userContent.length() < 80 || FOLLOW_UP_REF.matcher(userContent).find();
+        if (!isFollowUp) {
+            return userContent;
+        }
+
+        List<String> priorUserQueries = new ArrayList<>();
+        for (Message m : history) {
+            if (m instanceof UserMessage && m.getText() != null && !m.getText().isBlank()) {
+                priorUserQueries.add(m.getText().trim());
+            }
+        }
+        if (priorUserQueries.isEmpty()) {
+            return userContent;
+        }
+
+        // Include up to the last 2 user turns so multi-turn follow-ups ("in it") keep the original symbol
+        int start = Math.max(0, priorUserQueries.size() - 2);
+        String context = String.join(" ", priorUserQueries.subList(start, priorUserQueries.size()));
+        if (context.length() > MAX_RETRIEVAL_CONTEXT_CHARS) {
+            context = context.substring(0, MAX_RETRIEVAL_CONTEXT_CHARS);
+        }
+        return context + " " + userContent;
     }
 
     List<Message> loadRecentHistory(UUID sessionId, UUID currentUserMessageId) {
