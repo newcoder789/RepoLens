@@ -46,8 +46,14 @@ public class ChatService {
     private final ChatStreamHandler chatStreamHandler;
     private final CitationMapper citationMapper;
 
-    @Value("${rag.min-score:0.01}")
+    @Value("${rag.min-score:0.016}")
     private double minScore;
+
+    @Value("${rag.min-vector-score:0.74}")
+    private double minVectorScore;
+
+    @Value("${rag.hybrid.enabled:true}")
+    private boolean hybridEnabled;
 
     @Transactional
     public ChatSessionResponse createSession(UUID userId, CreateChatSessionRequest request) {
@@ -112,7 +118,8 @@ public class ChatService {
         var retrievedContext = codeContextRetriever.retrieve(repo.getId(), userContent);
 
         // 4. Confidence gate — return deterministic fallback when context is empty or below threshold
-        if (retrievedContext.chunks().isEmpty() || retrievedContext.topScore() < minScore) {
+        double activeThreshold = hybridEnabled ? minScore : minVectorScore;
+        if (retrievedContext.chunks().isEmpty() || retrievedContext.topScore() < activeThreshold) {
             return chatStreamHandler.streamFallback(
                     session.getId(),
                     toMessageResponse(userMessage),

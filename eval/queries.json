@@ -1,0 +1,338 @@
+[
+  {
+    "id": "Q01",
+    "category": "exact_symbol",
+    "question": "Where is ChatPromptBuilder implemented and how does it avoid MissingFormatArgumentException?",
+    "expectedFilePaths": [
+      "backend/src/main/java/com/example/backend/services/ai/ChatPromptBuilder.java"
+    ],
+    "shouldAbstain": false
+  },
+  {
+    "id": "Q02",
+    "category": "exact_symbol",
+    "question": "How does HybridCodeRetriever compute Reciprocal Rank Fusion scores in mergeRrf?",
+    "expectedFilePaths": [
+      "backend/src/main/java/com/example/backend/services/ai/HybridCodeRetriever.java"
+    ],
+    "shouldAbstain": false
+  },
+  {
+    "id": "Q03",
+    "category": "exact_symbol",
+    "question": "Where is TokenTextSplitter configured and how are startLine and endLine computed in CodeChunker?",
+    "expectedFilePaths": [
+      "backend/src/main/java/com/example/backend/services/indexing/CodeChunker.java"
+    ],
+    "shouldAbstain": false
+  },
+  {
+    "id": "Q04",
+    "category": "exact_symbol",
+    "question": "What does GitHubOAuth2UserService do when a user logs in via GitHub?",
+    "expectedFilePaths": [
+      "backend/src/main/java/com/example/backend/security/GitHubOAuth2UserService.java"
+    ],
+    "shouldAbstain": false
+  },
+  {
+    "id": "Q05",
+    "category": "exact_symbol",
+    "question": "How does ChatStreamHandler emit SSE token, user_message, assistant_message, and error events?",
+    "expectedFilePaths": [
+      "backend/src/main/java/com/example/backend/services/ai/ChatStreamHandler.java"
+    ],
+    "shouldAbstain": false
+  },
+  {
+    "id": "Q06",
+    "category": "exact_symbol",
+    "question": "How does GlobalExceptionHandler handle NoResourceFoundException and UnauthorizedException?",
+    "expectedFilePaths": [
+      "backend/src/main/java/com/example/backend/exceptions/GlobalExceptionHandler.java"
+    ],
+    "shouldAbstain": false
+  },
+  {
+    "id": "Q07",
+    "category": "exact_symbol",
+    "question": "Where is BackendWakeBanner implemented and how does it poll /api/health?",
+    "expectedFilePaths": [
+      "client/components/providers/backend-wake-banner.tsx",
+      "client/lib/backend-wake.ts"
+    ],
+    "shouldAbstain": false
+  },
+  {
+    "id": "Q08",
+    "category": "exact_symbol",
+    "question": "How does streamChatMessage parse Server-Sent Events in the frontend?",
+    "expectedFilePaths": [
+      "client/lib/stream-chat.ts"
+    ],
+    "shouldAbstain": false
+  },
+  {
+    "id": "Q09",
+    "category": "exact_symbol",
+    "question": "What constants are defined in RagSettings?",
+    "expectedFilePaths": [
+      "backend/src/main/java/com/example/backend/services/ai/RagSettings.java"
+    ],
+    "shouldAbstain": false
+  },
+  {
+    "id": "Q10",
+    "category": "conceptual",
+    "question": "How does RepoLens prevent one repository's vector chunks from leaking into another repository's chat answers?",
+    "expectedFilePaths": [
+      "backend/src/main/java/com/example/backend/services/ai/CodeContextRetriever.java",
+      "backend/src/main/java/com/example/backend/services/ai/HybridCodeRetriever.java"
+    ],
+    "shouldAbstain": false
+  },
+  {
+    "id": "Q11",
+    "category": "conceptual",
+    "question": "How does repository indexing run asynchronously without blocking the HTTP request thread?",
+    "expectedFilePaths": [
+      "backend/src/main/java/com/example/backend/config/AppConfig.java",
+      "backend/src/main/java/com/example/backend/services/indexing/IndexingService.java"
+    ],
+    "shouldAbstain": false
+  },
+  {
+    "id": "Q12",
+    "category": "conceptual",
+    "question": "How are duplicate vector chunks avoided when a repository is re-indexed?",
+    "expectedFilePaths": [
+      "backend/src/main/java/com/example/backend/services/indexing/IndexingService.java"
+    ],
+    "shouldAbstain": false
+  },
+  {
+    "id": "Q13",
+    "category": "conceptual",
+    "question": "How does the confidence gate decide whether to return the insufficient context fallback without calling the LLM?",
+    "expectedFilePaths": [
+      "backend/src/main/java/com/example/backend/services/ChatService.java",
+      "backend/src/main/java/com/example/backend/services/ai/RagSettings.java"
+    ],
+    "shouldAbstain": false
+  },
+  {
+    "id": "Q14",
+    "category": "conceptual",
+    "question": "How does the frontend poll repository indexing progress and stop polling once READY?",
+    "expectedFilePaths": [
+      "client/hooks/use-repos.ts"
+    ],
+    "shouldAbstain": false
+  },
+  {
+    "id": "Q15",
+    "category": "conceptual",
+    "question": "Why does HybridSearchSchemaInitializer use the simple text search configuration for search_vector?",
+    "expectedFilePaths": [
+      "backend/src/main/java/com/example/backend/services/ai/HybridSearchSchemaInitializer.java",
+      "backend/src/main/resources/db/migration/V2__hybrid_search_vector.sql"
+    ],
+    "shouldAbstain": false
+  },
+  {
+    "id": "Q16",
+    "category": "conceptual",
+    "question": "How does CodeFileFilter decide which files in a GitHub repository are eligible for indexing?",
+    "expectedFilePaths": [
+      "backend/src/main/java/com/example/backend/services/indexing/CodeFileFilter.java"
+    ],
+    "shouldAbstain": false
+  },
+  {
+    "id": "Q17",
+    "category": "conceptual",
+    "question": "How are GitHub API requests rate-limited during repository indexing?",
+    "expectedFilePaths": [
+      "backend/src/main/java/com/example/backend/services/github/GitHubRateLimiter.java",
+      "backend/src/main/java/com/example/backend/services/indexing/IndexingService.java"
+    ],
+    "shouldAbstain": false
+  },
+  {
+    "id": "Q18",
+    "category": "multi_file",
+    "question": "Trace the end-to-end flow when a user clicks Index on a repository from the dashboard.",
+    "expectedFilePaths": [
+      "client/components/dashboard/repo-card.tsx",
+      "client/hooks/use-repos.ts",
+      "backend/src/main/java/com/example/backend/controllers/RepoController.java",
+      "backend/src/main/java/com/example/backend/services/indexing/IndexingService.java"
+    ],
+    "shouldAbstain": false
+  },
+  {
+    "id": "Q19",
+    "category": "multi_file",
+    "question": "Trace the end-to-end flow of sending a chat message and keeping it visible if the SSE stream fails.",
+    "expectedFilePaths": [
+      "client/hooks/use-chat.ts",
+      "client/lib/stream-chat.ts",
+      "backend/src/main/java/com/example/backend/controllers/ChatController.java",
+      "backend/src/main/java/com/example/backend/services/ChatService.java"
+    ],
+    "shouldAbstain": false
+  },
+  {
+    "id": "Q20",
+    "category": "multi_file",
+    "question": "How does the Next.js first-party API proxy forward cookies and OAuth redirects to Spring Boot?",
+    "expectedFilePaths": [
+      "client/app/api/backend/[...path]/route.ts",
+      "client/lib/api.ts",
+      "backend/src/main/resources/application-prod.properties"
+    ],
+    "shouldAbstain": false
+  },
+  {
+    "id": "Q21",
+    "category": "multi_file",
+    "question": "How are GitHub OAuth2 access tokens encrypted at rest and decrypted during repo sync?",
+    "expectedFilePaths": [
+      "backend/src/main/java/com/example/backend/config/CryptoConfig.java",
+      "backend/src/main/java/com/example/backend/services/UserService.java",
+      "backend/src/main/java/com/example/backend/services/RepoService.java"
+    ],
+    "shouldAbstain": false
+  },
+  {
+    "id": "Q22",
+    "category": "multi_file",
+    "question": "How does authentication protect dashboard and chat routes across proxy middleware, React, and Spring Security?",
+    "expectedFilePaths": [
+      "client/proxy.ts",
+      "client/components/providers/require-auth.tsx",
+      "backend/src/main/java/com/example/backend/config/SecurityConfig.java"
+    ],
+    "shouldAbstain": false
+  },
+  {
+    "id": "Q23",
+    "category": "multi_file",
+    "question": "How are citations extracted from retrieved chunks, persisted in Postgres, and rendered as GitHub line-range links?",
+    "expectedFilePaths": [
+      "backend/src/main/java/com/example/backend/services/ai/CitationMapper.java",
+      "backend/src/main/java/com/example/backend/services/ai/ChatStreamHandler.java",
+      "client/components/chat/citation-chips.tsx"
+    ],
+    "shouldAbstain": false
+  },
+  {
+    "id": "Q24",
+    "category": "multi_file",
+    "question": "How does the Render cold-start wake-up detector interact with /api/health and TanStack Query?",
+    "expectedFilePaths": [
+      "backend/src/main/java/com/example/backend/controllers/HealthController.java",
+      "client/lib/backend-wake.ts",
+      "client/components/providers/backend-wake-banner.tsx"
+    ],
+    "shouldAbstain": false
+  },
+  {
+    "id": "Q25",
+    "category": "multi_file",
+    "question": "How does Logout clear both the backend session cookie and the frontend auth cookie?",
+    "expectedFilePaths": [
+      "backend/src/main/java/com/example/backend/config/SecurityConfig.java",
+      "client/hooks/use-auth.ts"
+    ],
+    "shouldAbstain": false
+  },
+  {
+    "id": "Q26",
+    "category": "config_docs",
+    "question": "How is HikariCP configured in application.properties for Neon free-tier scale-to-zero?",
+    "expectedFilePaths": [
+      "backend/src/main/resources/application.properties"
+    ],
+    "shouldAbstain": false
+  },
+  {
+    "id": "Q27",
+    "category": "config_docs",
+    "question": "What JVM memory flags are configured in the backend Dockerfile for Render 512 MB RAM?",
+    "expectedFilePaths": [
+      "backend/Dockerfile"
+    ],
+    "shouldAbstain": false
+  },
+  {
+    "id": "Q28",
+    "category": "config_docs",
+    "question": "What PostgreSQL image, port, and init extensions script are configured in docker-compose.yml?",
+    "expectedFilePaths": [
+      "docker-compose.yml",
+      "docker/postgres/init-extensions.sql"
+    ],
+    "shouldAbstain": false
+  },
+  {
+    "id": "Q29",
+    "category": "config_docs",
+    "question": "What production OAuth redirect URI and session cookie flags are set in application-prod.properties?",
+    "expectedFilePaths": [
+      "backend/src/main/resources/application-prod.properties"
+    ],
+    "shouldAbstain": false
+  },
+  {
+    "id": "Q30",
+    "category": "config_docs",
+    "question": "What environment variables are required on Render and Vercel according to DEPLOYMENT.md?",
+    "expectedFilePaths": [
+      "DEPLOYMENT.md"
+    ],
+    "shouldAbstain": false
+  },
+  {
+    "id": "Q31",
+    "category": "unanswerable",
+    "question": "Where are Stripe webhook signatures verified for subscription billing?",
+    "expectedFilePaths": [],
+    "shouldAbstain": true
+  },
+  {
+    "id": "Q32",
+    "category": "unanswerable",
+    "question": "How does the Redis-backed distributed rate limiter throttle API requests?",
+    "expectedFilePaths": [],
+    "shouldAbstain": true
+  },
+  {
+    "id": "Q33",
+    "category": "unanswerable",
+    "question": "Where are GraphQL subscriptions configured for real-time notifications?",
+    "expectedFilePaths": [],
+    "shouldAbstain": true
+  },
+  {
+    "id": "Q34",
+    "category": "unanswerable",
+    "question": "Which Kubernetes Helm chart values configure horizontal pod autoscaling?",
+    "expectedFilePaths": [],
+    "shouldAbstain": true
+  },
+  {
+    "id": "Q35",
+    "category": "unanswerable",
+    "question": "How does the AWS Lambda handler process SQS dead-letter queue events?",
+    "expectedFilePaths": [],
+    "shouldAbstain": true
+  },
+  {
+    "id": "Q36",
+    "category": "unanswerable",
+    "question": "What is the recipe for butter chicken?",
+    "expectedFilePaths": [],
+    "shouldAbstain": true
+  }
+]

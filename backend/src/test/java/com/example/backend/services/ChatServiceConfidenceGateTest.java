@@ -59,7 +59,9 @@ class ChatServiceConfidenceGateTest {
         userId = UUID.randomUUID();
         repoId = UUID.randomUUID();
         sessionId = UUID.randomUUID();
+        ReflectionTestUtils.setField(chatService, "hybridEnabled", true);
         ReflectionTestUtils.setField(chatService, "minScore", 0.02d);
+        ReflectionTestUtils.setField(chatService, "minVectorScore", 0.75d);
 
         ChatSession session = ChatSession.builder()
                 .id(sessionId)

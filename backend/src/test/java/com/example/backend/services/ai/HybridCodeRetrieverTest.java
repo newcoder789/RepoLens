@@ -64,6 +64,18 @@ class HybridCodeRetrieverTest {
         assertEquals(1.0 / 61.0, single.get(0).score(), 1e-9);
     }
 
+    @Test
+    void buildCodeTsQuerySplitsCamelCaseAndRemovesStopwords() {
+        String tsQuery = HybridCodeRetriever.buildCodeTsQuery(
+                "Where is ChatPromptBuilder implemented and how does it avoid MissingFormatArgumentException?");
+        assertTrue(tsQuery.contains("chatpromptbuilder"));
+        assertTrue(tsQuery.contains("chat"));
+        assertTrue(tsQuery.contains("prompt"));
+        assertTrue(tsQuery.contains("builder"));
+        assertTrue(tsQuery.contains(" | "));
+        assertTrue(!tsQuery.contains("where"));
+    }
+
     private static RankedChunk chunk(String id, String filePath, Integer start, Integer end) {
         return new RankedChunk(id, 0.0, filePath, start, end, "Java", "class Example {}");
     }

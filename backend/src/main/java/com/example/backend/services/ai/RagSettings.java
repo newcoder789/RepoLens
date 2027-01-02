@@ -8,7 +8,7 @@ public final class RagSettings {
     public static final int HYBRID_CANDIDATE_K = 20;
 
     /** Final number of merged chunks returned after Reciprocal Rank Fusion. */
-    public static final int HYBRID_TOP_K = 6;
+    public static final int HYBRID_TOP_K = 8;
 
     /** RRF smoothing constant k in score = sum(1.0 / (k + rank)). */
     public static final int RRF_K = 60;

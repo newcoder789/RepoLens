@@ -7,6 +7,9 @@ ALTER TABLE IF EXISTS vector_store
         to_tsvector('simple', coalesce(content, '') || ' ' || coalesce(metadata->>'filePath', ''))
     ) STORED;
 
+-- Note: search_vector is GENERATED ALWAYS ... STORED, so PostgreSQL populates it automatically
+-- on column creation and on every INSERT/UPDATE.
+
 CREATE INDEX IF NOT EXISTS idx_vector_store_search_vector
     ON vector_store USING GIN (search_vector);
 
