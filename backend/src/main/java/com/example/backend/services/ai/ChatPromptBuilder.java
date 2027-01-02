@@ -23,6 +23,7 @@ public class ChatPromptBuilder {
             Each chunk has a stable citation ID like [C1], [C2], etc. mapped to filePath:lineRange.
             Cite your claims using [C1]-style tags (or [filePath:startLine-endLine]) strictly from the provided chunks.
             Never invent file paths, line numbers, or symbols not present in the chunks.
+            Prior conversation turns are for context only; cite ONLY [C1]..[Cn] IDs from the current turn's code chunks.
             If the provided chunks are insufficient to answer accurately, respond with:
             """ + RagSettings.INSUFFICIENT_CONTEXT_FALLBACK + "\nBe concise and technical.\n";
 

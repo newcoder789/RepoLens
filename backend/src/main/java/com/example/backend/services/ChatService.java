@@ -1,9 +1,16 @@
 package com.example.backend.services;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
+import java.util.regex.Pattern;
 
+import org.springframework.ai.chat.messages.AssistantMessage;
+import org.springframework.ai.chat.messages.Message;
+import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
@@ -46,6 +53,9 @@ public class ChatService {
     private final ChatStreamHandler chatStreamHandler;
     private final CitationMapper citationMapper;
 
+    private static final Pattern STALE_CHUNK_TAG = Pattern.compile("\\[C\\d+\\]");
+    private static final int MAX_HISTORY_CHARS = 1200;
+
     @Value("${rag.min-score:0.016}")
     private double minScore;
 
@@ -54,6 +64,9 @@ public class ChatService {
 
     @Value("${rag.hybrid.enabled:true}")
     private boolean hybridEnabled;
+
+    @Value("${rag.memory.max-turns:6}")
+    private int maxMemoryTurns;
 
     @Transactional
     public ChatSessionResponse createSession(UUID userId, CreateChatSessionRequest request) {
@@ -126,17 +139,83 @@ public class ChatService {
                     RagSettings.INSUFFICIENT_CONTEXT_FALLBACK);
         }
 
-        // 5. Build LLM prompts from retrieved chunks + question
+        // 5. Load bounded chronological chat history from Postgres
+        List<Message> history = loadRecentHistory(session.getId(), userMessage.getId());
+
+        // 6. Build LLM prompts from retrieved chunks + question
         String systemPrompt = chatPromptBuilder.systemPrompt(repo.getFullName());
         String userPrompt = chatPromptBuilder.userPrompt(retrievedContext.chunks(), userContent);
 
-        // 6. Stream LLM response to the client (SSE)
+        // 7. Stream LLM response to the client (SSE)
+        if (history.isEmpty()) {
+            return chatStreamHandler.stream(
+                    session.getId(),
+                    toMessageResponse(userMessage),
+                    retrievedContext.citations(),
+                    systemPrompt,
+                    userPrompt);
+        }
         return chatStreamHandler.stream(
                 session.getId(),
                 toMessageResponse(userMessage),
                 retrievedContext.citations(),
                 systemPrompt,
-                userPrompt);
+                userPrompt,
+                history);
+    }
+
+    List<Message> loadRecentHistory(UUID sessionId, UUID currentUserMessageId) {
+        if (maxMemoryTurns <= 0) {
+            return List.of();
+        }
+        List<ChatMessage> recentDesc = chatMessageRepository.findBySessionIdOrderByCreatedAtDesc(
+                sessionId,
+                PageRequest.of(0, maxMemoryTurns + 1));
+        if (recentDesc == null || recentDesc.isEmpty()) {
+            return List.of();
+        }
+
+        List<ChatMessage> filtered = new ArrayList<>();
+        for (ChatMessage msg : recentDesc) {
+            if (currentUserMessageId != null && currentUserMessageId.equals(msg.getId())) {
+                continue;
+            }
+            filtered.add(msg);
+            if (filtered.size() >= maxMemoryTurns) {
+                break;
+            }
+        }
+        Collections.reverse(filtered);
+
+        List<Message> messages = new ArrayList<>(filtered.size());
+        for (ChatMessage msg : filtered) {
+            String sanitized = sanitizeHistoryContent(msg.getContent(), msg.getRole());
+            if (sanitized.isEmpty()) {
+                continue;
+            }
+            if (msg.getRole() == MessageRole.ASSISTANT) {
+                messages.add(new AssistantMessage(sanitized));
+            } else {
+                messages.add(new UserMessage(sanitized));
+            }
+        }
+        return messages;
+    }
+
+    static String sanitizeHistoryContent(String content, MessageRole role) {
+        if (content == null || content.isBlank()) {
+            return "";
+        }
+        String cleaned = content;
+        if (role == MessageRole.ASSISTANT) {
+            // Strip stale [C1]/[C2] tags so old citations don't confuse current-turn grounding
+            cleaned = STALE_CHUNK_TAG.matcher(cleaned).replaceAll("");
+        }
+        cleaned = cleaned.trim();
+        if (cleaned.length() > MAX_HISTORY_CHARS) {
+            cleaned = cleaned.substring(0, MAX_HISTORY_CHARS) + "...";
+        }
+        return cleaned;
     }
 
     private ChatSessionResponse toSessionResponse(ChatSession session) {

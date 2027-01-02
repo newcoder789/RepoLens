@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
@@ -36,6 +37,16 @@ public class ChatStreamHandler {
             List<CitationDto> citations,
             String systemPrompt,
             String userPrompt) {
+        return stream(sessionId, savedUserMessage, citations, systemPrompt, userPrompt, List.of());
+    }
+
+    public SseEmitter stream(
+            UUID sessionId,
+            ChatMessageResponse savedUserMessage,
+            List<CitationDto> citations,
+            String systemPrompt,
+            String userPrompt,
+            List<Message> historyMessages) {
 
         SseEmitter emitter = new SseEmitter(RagSettings.STREAM_TIMEOUT_MS);
         StringBuilder fullReply = new StringBuilder();
@@ -45,10 +56,16 @@ public class ChatStreamHandler {
                     .name("user_message")
                     .data(savedUserMessage));
 
-            ChatClient.builder(chatModel)
+            var promptSpec = ChatClient.builder(chatModel)
                     .build()
                     .prompt()
-                    .system(systemPrompt)
+                    .system(systemPrompt);
+
+            if (historyMessages != null && !historyMessages.isEmpty()) {
+                promptSpec = promptSpec.messages(historyMessages);
+            }
+
+            promptSpec
                     .user(userPrompt)
                     .stream()
                     .content()
